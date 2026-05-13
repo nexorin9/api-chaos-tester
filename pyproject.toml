@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "api-chaos-tester"
+version = "0.1.0"
+description = "API Chaos Tester - 接口契约穷举测试引擎"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "pytest>=7.0",
+    "pyyaml>=6.0",
+    "jinja2>=3.0",
+    "requests>=2.28",
+    "rich>=13.0",
+]
+
+[project.scripts]
+chaos-tester = "src.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

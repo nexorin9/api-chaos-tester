@@ -1,0 +1,283 @@
+# EMR 系统接口契约示例
+# 电子病历系统 - 病历读写归档接口
+
+name: "EMR接口契约"
+version: "1.0"
+description: "电子病历系统核心接口定义，包含病历读取、书写、归档、搜索等"
+
+endpoints:
+  - path: "/api/emr/record"
+    method: "GET"
+    description: "读取病历"
+    tags: ["病历", "读取"]
+    parameters:
+      - name: "patient_id"
+        type: "string"
+        required: true
+        description: "患者ID"
+        validation:
+          min_length: 1
+
+      - name: "record_id"
+        type: "string"
+        required: false
+        description: "病历ID"
+
+      - name: "record_type"
+        type: "string"
+        required: false
+        description: "病历类型"
+        validation:
+          enum: ["入院记录", "病程记录", "手术记录", "出院记录", "会诊记录"]
+
+      - name: "start_date"
+        type: "string"
+        required: false
+        description: "开始日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+      - name: "end_date"
+        type: "string"
+        required: false
+        description: "结束日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              records:
+                type: "array"
+              total:
+                type: "integer"
+
+  - path: "/api/emr/record"
+    method: "POST"
+    description: "书写病历"
+    tags: ["病历", "书写"]
+    parameters:
+      - name: "patient_id"
+        type: "string"
+        required: true
+        description: "患者ID"
+
+      - name: "record_type"
+        type: "string"
+        required: true
+        description: "病历类型"
+        validation:
+          enum: ["入院记录", "病程记录", "手术记录", "出院记录", "会诊记录"]
+
+      - name: "title"
+        type: "string"
+        required: true
+        description: "病历标题"
+        validation:
+          min_length: 1
+          max_length: 200
+
+      - name: "content"
+        type: "string"
+        required: true
+        description: "病历内容"
+
+      - name: "diagnosis"
+        type: "string"
+        required: false
+        description: "诊断"
+
+      - name: "doctor"
+        type: "string"
+        required: true
+        description: "书写医生"
+
+      - name: "create_time"
+        type: "string"
+        required: true
+        description: "创建时间"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+
+      - name: "sign_status"
+        type: "string"
+        required: false
+        description: "签名状态"
+        validation:
+          enum: ["未签名", "已签名", "已审核"]
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              record_id:
+                type: "string"
+              create_time:
+                type: "string"
+
+  - path: "/api/emr/archive"
+    method: "POST"
+    description: "归档病历"
+    tags: ["病历", "归档"]
+    parameters:
+      - name: "patient_id"
+        type: "string"
+        required: true
+        description: "患者ID"
+
+      - name: "record_ids"
+        type: "array"
+        required: true
+        description: "病历ID列表"
+        items:
+          type: "string"
+
+      - name: "archive_type"
+        type: "string"
+        required: true
+        description: "归档类型"
+        validation:
+          enum: ["立即归档", "延迟归档"]
+
+      - name: "archive_date"
+        type: "string"
+        required: true
+        description: "归档日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+      - name: "operator"
+        type: "string"
+        required: true
+        description: "操作人"
+
+      - name: "remarks"
+        type: "string"
+        required: false
+        description: "备注"
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              archived_count:
+                type: "integer"
+              archive_ids:
+                type: "array"
+
+  - path: "/api/emr/search"
+    method: "POST"
+    description: "病历搜索"
+    tags: ["病历", "搜索"]
+    parameters:
+      - name: "keyword"
+        type: "string"
+        required: false
+        description: "搜索关键词"
+
+      - name: "patient_id"
+        type: "string"
+        required: false
+        description: "患者ID"
+
+      - name: "patient_name"
+        type: "string"
+        required: false
+        description: "患者姓名"
+
+      - name: "id_card"
+        type: "string"
+        required: false
+        description: "身份证号"
+        validation:
+          pattern: "^[0-9]{17}[0-9X]$"
+
+      - name: "department"
+        type: "string"
+        required: false
+        description: "科室"
+
+      - name: "doctor"
+        type: "string"
+        required: false
+        description: "医生"
+
+      - name: "record_type"
+        type: "string"
+        required: false
+        description: "病历类型"
+
+      - name: "start_date"
+        type: "string"
+        required: false
+        description: "开始日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+      - name: "end_date"
+        type: "string"
+        required: false
+        description: "结束日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+      - name: "page"
+        type: "integer"
+        required: false
+        description: "页码"
+        validation:
+          minimum: 1
+
+      - name: "page_size"
+        type: "integer"
+        required: false
+        description: "每页数量"
+        validation:
+          minimum: 1
+          maximum: 100
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              records:
+                type: "array"
+              total:
+                type: "integer"
+              page:
+                type: "integer"
+              page_size:
+                type: "integer"

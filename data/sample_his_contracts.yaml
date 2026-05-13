@@ -1,0 +1,354 @@
+# HIS 系统接口契约示例
+# 医院信息系统 - 核心业务接口
+
+name: "HIS接口契约"
+version: "1.0"
+description: "医院信息系统核心接口定义，包含挂号、门诊费用、住院登记、结算等"
+
+endpoints:
+  - path: "/api/register"
+    method: "POST"
+    description: "挂号接口"
+    tags: ["门诊", "挂号"]
+    parameters:
+      - name: "patient_id"
+        type: "string"
+        required: true
+        description: "患者ID"
+        validation:
+          min_length: 1
+          max_length: 32
+
+      - name: "patient_name"
+        type: "string"
+        required: true
+        description: "患者姓名"
+        validation:
+          min_length: 1
+          max_length: 50
+
+      - name: "id_card"
+        type: "string"
+        required: true
+        description: "身份证号"
+        validation:
+          pattern: "^[0-9]{17}[0-9X]$"
+
+      - name: "department"
+        type: "string"
+        required: true
+        description: "科室"
+        validation:
+          enum: ["内科", "外科", "儿科", "妇科", "骨科", "眼科", "耳鼻喉科", "皮肤科", "中医科", "急诊科"]
+
+      - name: "doctor"
+        type: "string"
+        required: false
+        description: "医生姓名"
+
+      - name: "visit_date"
+        type: "string"
+        required: true
+        description: "就诊日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+      - name: "visit_time"
+        type: "string"
+        required: true
+        description: "就诊时间"
+        validation:
+          pattern: "^[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+
+      - name: "phone"
+        type: "string"
+        required: false
+        description: "联系电话"
+        validation:
+          pattern: "^1[3-9][0-9]{9}$"
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              register_id:
+                type: "string"
+              queue_no:
+                type: "string"
+
+  - path: "/api/outpatient/charge"
+    method: "POST"
+    description: "门诊费用上传"
+    tags: ["门诊", "计费"]
+    parameters:
+      - name: "register_id"
+        type: "string"
+        required: true
+        description: "挂号ID"
+
+      - name: "patient_id"
+        type: "string"
+        required: true
+        description: "患者ID"
+
+      - name: "items"
+        type: "array"
+        required: true
+        description: "费用项目列表"
+        items:
+          type: "object"
+          properties:
+            - name: "item_code"
+              type: "string"
+              required: true
+              description: "项目代码"
+
+            - name: "item_name"
+              type: "string"
+              required: true
+              description: "项目名称"
+
+            - name: "price"
+              type: "number"
+              required: true
+              description: "单价"
+              validation:
+                minimum: 0
+
+            - name: "quantity"
+              type: "integer"
+              required: true
+              description: "数量"
+              validation:
+                minimum: 1
+
+            - name: "amount"
+              type: "number"
+              required: true
+              description: "金额"
+              validation:
+                minimum: 0
+
+      - name: "payment_method"
+        type: "string"
+        required: true
+        description: "支付方式"
+        validation:
+          enum: ["医保", "自费", "银行卡", "现金", "支付宝", "微信"]
+
+      - name: "doctor"
+        type: "string"
+        required: false
+        description: "开单医生"
+
+      - name: "charge_date"
+        type: "string"
+        required: true
+        description: "收费日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              charge_id:
+                type: "string"
+              total_amount:
+                type: "number"
+
+  - path: "/api/inpatient/register"
+    method: "POST"
+    description: "住院登记"
+    tags: ["住院", "登记"]
+    parameters:
+      - name: "patient_id"
+        type: "string"
+        required: true
+        description: "患者ID"
+        validation:
+          min_length: 1
+
+      - name: "patient_name"
+        type: "string"
+        required: true
+        description: "患者姓名"
+
+      - name: "id_card"
+        type: "string"
+        required: true
+        description: "身份证号"
+        validation:
+          pattern: "^[0-9]{17}[0-9X]$"
+
+      - name: "gender"
+        type: "string"
+        required: true
+        description: "性别"
+        validation:
+          enum: ["男", "女"]
+
+      - name: "age"
+        type: "integer"
+        required: true
+        description: "年龄"
+        validation:
+          minimum: 0
+          maximum: 150
+
+      - name: "department"
+        type: "string"
+        required: true
+        description: "入院科室"
+        validation:
+          enum: ["内科", "外科", "儿科", "妇科", "骨科", "ICU", "急诊", "康复科"]
+
+      - name: "ward"
+        type: "string"
+        required: true
+        description: "病房"
+
+      - name: "bed_no"
+        type: "string"
+        required: true
+        description: "床位号"
+
+      - name: "admission_date"
+        type: "string"
+        required: true
+        description: "入院日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+      - name: "admission_diagnosis"
+        type: "string"
+        required: true
+        description: "入院诊断"
+
+      - name: "insurance_type"
+        type: "string"
+        required: false
+        description: "医保类型"
+        validation:
+          enum: ["职工医保", "居民医保", "新农合", "自费"]
+
+      - name: "contact_phone"
+        type: "string"
+        required: false
+        description: "联系电话"
+        validation:
+          pattern: "^1[3-9][0-9]{9}$"
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              admission_id:
+                type: "string"
+              patient_id:
+                type: "string"
+
+  - path: "/api/inpatient/discharge"
+    method: "POST"
+    description: "住院结算"
+    tags: ["住院", "结算"]
+    parameters:
+      - name: "admission_id"
+        type: "string"
+        required: true
+        description: "入院ID"
+
+      - name: "patient_id"
+        type: "string"
+        required: true
+        description: "患者ID"
+
+      - name: "discharge_date"
+        type: "string"
+        required: true
+        description: "出院日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+      - name: "discharge_diagnosis"
+        type: "string"
+        required: true
+        description: "出院诊断"
+
+      - name: "total_days"
+        type: "integer"
+        required: true
+        description: "住院天数"
+        validation:
+          minimum: 1
+
+      - name: "total_amount"
+        type: "number"
+        required: true
+        description: "总费用"
+        validation:
+          minimum: 0
+
+      - name: "insurance_amount"
+        type: "number"
+        required: false
+        description: "医保支付"
+        validation:
+          minimum: 0
+
+      - name: "self_amount"
+        type: "number"
+        required: true
+        description: "自付金额"
+        validation:
+          minimum: 0
+
+      - name: "payment_method"
+        type: "string"
+        required: true
+        description: "支付方式"
+        validation:
+          enum: ["医保", "自费", "银行卡", "现金", "支付宝", "微信"]
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              settlement_id:
+                type: "string"
+              total_amount:
+                type: "number"
+              self_amount:
+                type: "number"

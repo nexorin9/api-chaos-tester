@@ -1,0 +1,51 @@
+# Environment and virtualenv
+.env
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+*.egg
+
+# Testing
+.pytest_cache/
+.coverage
+coverage/
+.tox/
+.hypothesis/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project specific
+data/*.yaml
+data/*.json
+!data/contract_schema.yaml
+!data/sample_*.yaml
+logs/
+*.log
+temp/
+tmp/
+
+# Linting
+.mypy_cache/
+.ruff_cache/
+.ruff_cache/
+.pyright/
+
+# Misc
+score.json
+.DS_Store

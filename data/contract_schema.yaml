@@ -1,0 +1,100 @@
+# API Contract Schema Definition
+# 用于定义接口契约，支持接口路径、方法、参数类型、必填/可选、格式校验规则、预期响应码
+
+version: "1.0"
+
+# 参数类型定义
+parameter_types:
+  - string      # 字符串类型
+  - number      # 浮点数类型
+  - integer     # 整数类型
+  - boolean     # 布尔类型
+  - array       # 数组类型
+  - object      # 对象类型
+
+# 校验规则定义
+validation_rules:
+  # 字符串规则
+  min_length: "最小字符串长度"
+  max_length: "最大字符串长度"
+  pattern: "正则表达式匹配"
+  enum: "枚举值列表"
+
+  # 数值规则
+  minimum: "最小值"
+  maximum: "最大值"
+
+  # 通用规则
+  required: "是否必填"
+  default: "默认值"
+  description: "参数描述"
+
+# 响应定义
+response_definition:
+  status_code: "HTTP 状态码"
+  response_body_schema: "响应体 JSON Schema"
+  description: "响应描述"
+
+# 示例契约结构
+contract_example:
+  endpoint: "/api/example"
+  method: "POST"
+  description: "示例接口"
+  parameters:
+    - name: "patient_id"
+      type: "string"
+      required: true
+      description: "患者ID"
+      validation:
+        min_length: 1
+        max_length: 32
+        pattern: "^[A-Z0-9]+$"
+
+    - name: "age"
+      type: "integer"
+      required: false
+      description: "年龄"
+      validation:
+        minimum: 0
+        maximum: 150
+
+    - name: "is_active"
+      type: "boolean"
+      required: false
+      default: true
+      description: "是否激活"
+
+    - name: "tags"
+      type: "array"
+      required: false
+      description: "标签列表"
+      items:
+        type: "string"
+
+    - name: "insurance_info"
+      type: "object"
+      required: false
+      description: "保险信息"
+      properties:
+        - name: "insurance_type"
+          type: "string"
+          enum: ["职工医保", "居民医保", "自费"]
+
+        - name: "insurance_no"
+          type: "string"
+          pattern: "^[A-Z0-9]{10,20}$"
+
+  expected_response:
+    status_code: 200
+    response_body_schema:
+      type: "object"
+      properties:
+        code:
+          type: "integer"
+          description: "响应码"
+        message:
+          type: "string"
+          description: "响应消息"
+        data:
+          type: "object"
+          description: "数据体"

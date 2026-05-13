@@ -1,0 +1,384 @@
+# LIS 系统接口契约示例
+# 检验信息系统 - 检验申请报告接口
+
+name: "LIS接口契约"
+version: "1.0"
+description: "检验信息系统核心接口定义，包含检验申请、报告查询、危急值上报、结果上传等"
+
+endpoints:
+  - path: "/api/lis/order"
+    method: "POST"
+    description: "检验申请"
+    tags: ["检验", "申请"]
+    parameters:
+      - name: "patient_id"
+        type: "string"
+        required: true
+        description: "患者ID"
+        validation:
+          min_length: 1
+
+      - name: "patient_name"
+        type: "string"
+        required: true
+        description: "患者姓名"
+
+      - name: "id_card"
+        type: "string"
+        required: false
+        description: "身份证号"
+        validation:
+          pattern: "^[0-9]{17}[0-9X]$"
+
+      - name: "gender"
+        type: "string"
+        required: false
+        description: "性别"
+        validation:
+          enum: ["男", "女"]
+
+      - name: "age"
+        type: "integer"
+        required: false
+        description: "年龄"
+        validation:
+          minimum: 0
+          maximum: 150
+
+      - name: "department"
+        type: "string"
+        required: true
+        description: "申请科室"
+        validation:
+          enum: ["内科", "外科", "儿科", "妇科", "骨科", "急诊", "ICU", "门诊"]
+
+      - name: "doctor"
+        type: "string"
+        required: true
+        description: "申请医生"
+
+      - name: "diagnosis"
+        type: "string"
+        required: false
+        description: "临床诊断"
+
+      - name: "specimen_type"
+        type: "string"
+        required: true
+        description: "标本类型"
+        validation:
+          enum: ["血液", "尿液", "粪便", "胸水", "腹水", "脑脊液", "痰液", "组织"]
+
+      - name: "test_items"
+        type: "array"
+        required: true
+        description: "检验项目列表"
+        items:
+          type: "object"
+          properties:
+            - name: "item_code"
+              type: "string"
+              required: true
+              description: "项目代码"
+
+            - name: "item_name"
+              type: "string"
+              required: true
+              description: "项目名称"
+
+      - name: "urgent"
+        type: "boolean"
+        required: false
+        description: "是否加急"
+
+      - name: "collect_time"
+        type: "string"
+        required: true
+        description: "采集时间"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              order_id:
+                type: "string"
+              specimen_no:
+                type: "string"
+
+  - path: "/api/lis/report"
+    method: "GET"
+    description: "报告查询"
+    tags: ["检验", "报告"]
+    parameters:
+      - name: "order_id"
+        type: "string"
+        required: false
+        description: "检验单ID"
+
+      - name: "specimen_no"
+        type: "string"
+        required: false
+        description: "标本号"
+
+      - name: "patient_id"
+        type: "string"
+        required: false
+        description: "患者ID"
+
+      - name: "patient_name"
+        type: "string"
+        required: false
+        description: "患者姓名"
+
+      - name: "start_date"
+        type: "string"
+        required: false
+        description: "开始日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+      - name: "end_date"
+        type: "string"
+        required: false
+        description: "结束日期"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+      - name: "status"
+        type: "string"
+        required: false
+        description: "报告状态"
+        validation:
+          enum: ["待检验", "检验中", "已发布", "已作废"]
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              reports:
+                type: "array"
+              total:
+                type: "integer"
+
+  - path: "/api/lis/critical"
+    method: "POST"
+    description: "危急值上报"
+    tags: ["检验", "危急值"]
+    parameters:
+      - name: "order_id"
+        type: "string"
+        required: true
+        description: "检验单ID"
+
+      - name: "patient_id"
+        type: "string"
+        required: true
+        description: "患者ID"
+
+      - name: "patient_name"
+        type: "string"
+        required: true
+        description: "患者姓名"
+
+      - name: "specimen_no"
+        type: "string"
+        required: true
+        description: "标本号"
+
+      - name: "test_item"
+        type: "string"
+        required: true
+        description: "检验项目"
+
+      - name: "test_value"
+        type: "string"
+        required: true
+        description: "检验值"
+
+      - name: "reference_range"
+        type: "string"
+        required: true
+        description: "参考范围"
+
+      - name: "critical_type"
+        type: "string"
+        required: true
+        description: "危急值类型"
+        validation:
+          enum: ["极低", "极高", "危及生命"]
+
+      - name: "report_time"
+        type: "string"
+        required: true
+        description: "上报时间"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+
+      - name: "reporter"
+        type: "string"
+        required: true
+        description: "上报人"
+
+      - name: "notify_doctor"
+        type: "string"
+        required: false
+        description: "通知医生"
+
+      - name: "notify_time"
+        type: "string"
+        required: false
+        description: "通知时间"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+
+      - name: "response_status"
+        type: "string"
+        required: false
+        description: "响应状态"
+        validation:
+          enum: ["已通知", "已处理", "未响应"]
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              critical_id:
+                type: "string"
+              notify_time:
+                type: "string"
+
+  - path: "/api/lis/result"
+    method: "POST"
+    description: "检验结果上传"
+    tags: ["检验", "结果"]
+    parameters:
+      - name: "order_id"
+        type: "string"
+        required: true
+        description: "检验单ID"
+
+      - name: "specimen_no"
+        type: "string"
+        required: true
+        description: "标本号"
+
+      - name: "patient_id"
+        type: "string"
+        required: true
+        description: "患者ID"
+
+      - name: "results"
+        type: "array"
+        required: true
+        description: "检验结果列表"
+        items:
+          type: "object"
+          properties:
+            - name: "item_code"
+              type: "string"
+              required: true
+              description: "项目代码"
+
+            - name: "item_name"
+              type: "string"
+              required: true
+              description: "项目名称"
+
+            - name: "result_value"
+              type: "string"
+              required: true
+              description: "结果值"
+
+            - name: "unit"
+              type: "string"
+              required: false
+              description: "单位"
+
+            - name: "reference_range"
+              type: "string"
+              required: false
+              description: "参考范围"
+
+            - name: "abnormal_flag"
+              type: "string"
+              required: false
+              description: "异常标志"
+              validation:
+                enum: ["正常", "偏低", "偏高", "危急"]
+
+      - name: "instrument"
+        type: "string"
+        required: true
+        description: "检验仪器"
+
+      - name: "reagent"
+        type: "string"
+        required: false
+        description: "试剂"
+
+      - name: "test_time"
+        type: "string"
+        required: true
+        description: "检验时间"
+        validation:
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+
+      - name: "tester"
+        type: "string"
+        required: true
+        description: "检验者"
+
+      - name: "reviewer"
+        type: "string"
+        required: false
+        description: "审核者"
+
+      - name: "publish_status"
+        type: "string"
+        required: false
+        description: "发布状态"
+        validation:
+          enum: ["待发布", "已发布"]
+
+    expected_response:
+      status_code: 200
+      response_body_schema:
+        type: "object"
+        properties:
+          code:
+            type: "integer"
+          message:
+            type: "string"
+          data:
+            type: "object"
+            properties:
+              result_id:
+                type: "string"
+              publish_time:
+                type: "string"
